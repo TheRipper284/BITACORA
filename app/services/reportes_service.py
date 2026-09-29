@@ -7,6 +7,12 @@ from openpyxl.utils import get_column_letter
 from app.models import RegistroBitacora
 
 
+def _hora_24(hora):
+    if hora is None:
+        return ""
+    return hora.strftime("%H:%M")
+
+
 def generar_reporte_mensual(mes, año):
     """
     Genera un archivo Excel con todos los registros
@@ -88,8 +94,8 @@ def generar_reporte_mensual(mes, año):
             registro.soporte,
             registro.empresa,
             registro.actividad,
-            registro.hora_entrada,
-            registro.hora_salida,
+            _hora_24(registro.hora_entrada),
+            _hora_24(registro.hora_salida),
             registro.fecha.month,
             registro.fecha.isocalendar().week,
             registro.fecha.year,
@@ -116,8 +122,6 @@ def generar_reporte_mensual(mes, año):
         min_row=2
     ):
         fila[1].number_format = "dd/mm/yyyy"
-        fila[5].number_format = "hh:mm"
-        fila[6].number_format = "hh:mm"
 
     # --------------------------------------------------------
     # ENCABEZADOS

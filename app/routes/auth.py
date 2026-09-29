@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
-from flask_login import login_user,logout_user, current_user, login_required
+from flask_login import login_user, logout_user, current_user, login_required
 
 from app.models.usuario import Usuario
 

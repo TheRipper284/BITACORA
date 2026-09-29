@@ -330,7 +330,7 @@
                 <!-- ========================================= -->
 
                 <td>
-                    {{ registro.hora_entrada }}
+                    {{ registro.hora_entrada | hora24 }}
                 </td>
 
                 <!-- ========================================= -->
@@ -341,7 +341,7 @@
 
                     {% if registro.hora_salida %}
 
-                        {{ registro.hora_salida }}
+                        {{ registro.hora_salida | hora24 }}
 
                     {% else %}
 

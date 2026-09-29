@@ -77,7 +77,6 @@ def index():
     "/registrar",
     methods=["GET", "POST"]
 )
-@login_required
 def registrar():
 
     naves = (
@@ -113,13 +112,6 @@ def registrar():
                 request.form["area_id"]
             )
 
-            tipo_personal = (
-                request.form[
-                    "tipo_personal"
-                ]
-                .strip()
-            )
-
             nombre = (
                 request.form[
                     "nombre"
@@ -129,19 +121,6 @@ def registrar():
 
             auditor_id = int(
                 request.form["auditor_id"]
-            )
-
-            argonite = (
-                request.form.get(
-                    "argonite_anexo1"
-                ) == "SI"
-            )
-
-            amonestacion = int(
-                request.form.get(
-                    "amonestacion",
-                    0
-                )
             )
 
             registro = crear_registro(
@@ -174,20 +153,17 @@ def registrar():
                     "codigo_requerimiento"
                 ].strip().upper(),
 
-                argonite_anexo1=argonite,
+                argonite_anexo1=False,
 
-                tipo_personal=tipo_personal,
+                tipo_personal="Usuario",
 
                 nombre=nombre,
 
                 auditor_id=auditor_id,
 
-                amonestacion=amonestacion,
+                amonestacion=0,
 
-                comentario=request.form.get(
-                    "comentario",
-                    ""
-                ).strip()
+                comentario=""
             )
 
             flash(
@@ -240,7 +216,6 @@ def registrar():
 @bitacora_bp.route(
     "/api/areas/<int:nave_id>"
 )
-@login_required
 def obtener_areas(nave_id):
 
     areas = (
@@ -334,7 +309,7 @@ def salida(registro_id):
 @bitacora_bp.route(
     "/consultar"
 )
-@login_required
+@admin_required
 def consultar():
 
     query = RegistroBitacora.query
@@ -590,7 +565,7 @@ def consultar():
 @bitacora_bp.route(
     "/detalle/<int:registro_id>"
 )
-@login_required
+@admin_required
 def detalle(registro_id):
 
     registro = db.session.get(
@@ -1063,7 +1038,6 @@ def editar(registro_id):
 @bitacora_bp.route(
     "/api/auditores/<int:nave_id>/<int:area_id>"
 )
-@login_required
 def obtener_auditores(
     nave_id,
     area_id

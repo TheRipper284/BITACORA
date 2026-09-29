@@ -48,8 +48,15 @@
             type="time"
             id="hora_entrada"
             name="hora_entrada"
+            class="input-hora-24"
+            lang="es"
+            step="60"
             required
         >
+
+        <p class="form-panel__hint">
+            Formato 24 horas (ej. 14:30)
+        </p>
     </div>
 
     <br>
@@ -201,66 +208,22 @@
 
     <br>
 
-    <div>
-        <label for="argonite_anexo1">
-            Argonite / Anexo 01
-        </label>
-
-        <select
-            name="argonite_anexo1"
-            id="argonite_anexo1"
-            required
-        >
-            <option value="NO">
-                NO
-            </option>
-
-            <option value="SI">
-                SI
-            </option>
-        </select>
-    </div>
-
-    <br>
-
     <h2 class="form-panel__section">Personal</h2>
 
-        <div>
-            <label for="tipo_personal">
-                Tipo
-            </label>
+    <div>
+        <label for="nombre">
+            Nombre
+        </label>
 
-            <select
-                name="tipo_personal"
-                id="tipo_personal"
-                required
-            >
-                <option value="Usuario">
-                    Usuario
-                </option>
-
-                <option value="Visitante">
-                    Visitante
-                </option>
-            </select>
-        </div>
-
-        <br>
-
-        <div>
-            <label for="nombre">
-                Nombre
-            </label>
-
-            <input
-                type="text"
-                name="nombre"
-                id="nombre"
-                maxlength="150"
-                placeholder="Nombre de la persona que ingresa"
-                required
-            >
-        </div>
+        <input
+            type="text"
+            name="nombre"
+            id="nombre"
+            maxlength="150"
+            placeholder="Nombre de la persona que ingresa"
+            required
+        >
+    </div>
 
     <br>
 
@@ -283,36 +246,6 @@
 
     <br>
 
-    <div>
-        <label for="amonestacion">
-            Amonestación
-        </label>
-
-        <input
-            type="number"
-            id="amonestacion"
-            name="amonestacion"
-            value="0"
-            min="0"
-        >
-    </div>
-
-    <br>
-
-    <div>
-        <label for="comentario">
-            Comentario
-        </label>
-
-        <textarea
-            id="comentario"
-            name="comentario"
-            rows="4"
-        ></textarea>
-    </div>
-
-    <br>
-
     <button type="submit" class="form-panel__submit">
         Registrar entrada
     </button>
@@ -321,12 +254,15 @@
 </div>
 
 <div class="page-actions">
-    <a href="{{ url_for('bitacora.index') }}" class="action-link">
-        Regresar al inicio
-    </a>
-    <a href="{{ url_for('bitacora.consultar') }}" class="action-link action-link--ghost">
-        Ir a consultar
-    </a>
+    {% if current_user.is_authenticated %}
+        <a href="{{ url_for('bitacora.index') }}" class="action-link">
+            Regresar al inicio
+        </a>
+    {% else %}
+        <a href="{{ url_for('auth.login') }}" class="action-link">
+            Regresar al login
+        </a>
+    {% endif %}
 </div>
 
 {% endblock %}

@@ -38,7 +38,7 @@
                     <tr>
                         <td>{{ registro.numero }}</td>
                         <td>{{ registro.fecha }}</td>
-                        <td>{{ registro.hora_entrada }}</td>
+                        <td>{{ registro.hora_entrada | hora24 }}</td>
                         <td>{{ registro.tipo_personal }}: {{ registro.nombre }}</td>
                         <td>{{ registro.empresa }}</td>
                         <td>{{ registro.nave.codigo }}</td>

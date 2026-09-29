@@ -118,3 +118,22 @@ body.login-page .flash-messages {
     outline: 2px solid var(--color-chrome);
     outline-offset: 2px;
 }
+
+a.login-button {
+    text-align: center;
+    text-decoration: none;
+    box-sizing: border-box;
+}
+
+.login-button--register {
+    background: transparent;
+    color: var(--color-accent);
+    border: 2px solid var(--color-accent);
+    margin-top: var(--space-md);
+}
+
+.login-button--register:hover {
+    background: var(--color-accent-muted);
+    color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}

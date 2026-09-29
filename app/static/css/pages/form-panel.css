@@ -227,3 +227,17 @@ body.form-page .data-table td {
 body.form-page .data-table tbody tr:hover {
     background: rgba(255, 255, 255, 0.03);
 }
+
+.form-panel__hint {
+    margin: var(--space-xs) 0 0;
+    font-size: 0.8125rem;
+    color: var(--color-text-dim);
+}
+
+input[type="time"].input-hora-24 {
+    font-variant-numeric: tabular-nums;
+}
+
+input[type="time"].input-hora-24::-webkit-datetime-edit-ampm-field {
+    display: none;
+}

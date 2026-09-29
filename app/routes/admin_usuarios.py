@@ -39,7 +39,7 @@ def agregar_usuario():
             raise ValueError("Usuario inválido.")
         if len(password) < 8:
             raise ValueError("La contraseña debe tener al menos 8 caracteres.")
-        if rol not in ("ADMIN", "REGISTRADOR"):
+        if rol != "ADMIN":
             raise ValueError("Rol inválido.")
 
         if Usuario.query.filter_by(usuario=usuario).first():

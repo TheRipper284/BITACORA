@@ -17,6 +17,10 @@ def create_app():
     login_manager.init_app(app)
     csrf.init_app(app)
 
+    from app.template_filters import hora_24
+
+    app.add_template_filter(hora_24, "hora24")
+
     from app import models
 
     from app.routes.auth import auth_bp

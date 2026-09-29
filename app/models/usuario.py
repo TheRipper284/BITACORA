@@ -3,8 +3,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 from app.extensions import db
 
-class Usuario(UserMixin, db.Model):
 
+class Usuario(UserMixin, db.Model):
     __tablename__ = "usuarios"
 
     id = db.Column(
@@ -51,5 +51,3 @@ class Usuario(UserMixin, db.Model):
     def es_admin(self):
         return self.rol == "ADMIN"
 
-    def es_registrador(self):
-        return self.rol == "REGISTRADOR"

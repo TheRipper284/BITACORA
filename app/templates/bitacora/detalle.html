@@ -29,12 +29,12 @@
         <div class="detail-grid">
             <div class="detail-item">
                 <span class="detail-item__label">Hora de entrada</span>
-                <span class="detail-item__value">{{ registro.hora_entrada }}</span>
+                <span class="detail-item__value">{{ registro.hora_entrada | hora24 }}</span>
             </div>
             <div class="detail-item">
                 <span class="detail-item__label">Hora de salida</span>
                 <span class="detail-item__value">
-                    {% if registro.hora_salida %}{{ registro.hora_salida }}{% else %}—{% endif %}
+                    {% if registro.hora_salida %}{{ registro.hora_salida | hora24 }}{% else %}—{% endif %}
                 </span>
             </div>
             <div class="detail-item">

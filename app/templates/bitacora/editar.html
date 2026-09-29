@@ -40,7 +40,10 @@
         <input
             type="time"
             name="hora_entrada"
-            value="{{ registro.hora_entrada.strftime('%H:%M') }}"
+            class="input-hora-24"
+            lang="es"
+            step="60"
+            value="{{ registro.hora_entrada | hora24 }}"
             required
         >
     </div>
@@ -53,8 +56,11 @@
         <input
             type="time"
             name="hora_salida"
+            class="input-hora-24"
+            lang="es"
+            step="60"
             {% if registro.hora_salida %}
-                value="{{ registro.hora_salida.strftime('%H:%M') }}"
+                value="{{ registro.hora_salida | hora24 }}"
             {% endif %}
         >
     </div>
