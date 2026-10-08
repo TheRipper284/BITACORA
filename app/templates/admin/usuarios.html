@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    Usuarios administradores
+{% endblock %}
+
+{% block body_class %}form-page{% endblock %}
+{% block page_class %}page--wide{% endblock %}
+
+{% block content %}
+
+<header class="page-header">
+    <h1>Usuarios administradores</h1>
+    <p class="page-header__lead">
+        Solo el rol ADMIN puede iniciar sesión. El registro de entradas y salidas es público.
+    </p>
+</header>
+
+<div class="form-panel">
+    <h2 class="form-panel__heading">Agregar administrador</h2>
+
+    <form
+        method="POST"
+        action="{{ url_for('admin.agregar_usuario') }}"
+        class="form-panel__form"
+    >
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" maxlength="150" required>
+        </div>
+
+        <br>
+
+        <div>
+            <label for="usuario">Correo electrónico (login)</label>
+            <input
+                type="email"
+                id="usuario"
+                name="usuario"
+                maxlength="254"
+                required
+                autocomplete="username"
+            >
+        </div>
+
+        <br>
+
+        <div>
+            <label for="password">Contraseña (mínimo 8 caracteres)</label>
+            <input type="password" id="password" name="password" minlength="8" required autocomplete="new-password">
+        </div>
+
+        <input type="hidden" name="rol" value="ADMIN">
+
+        <br>
+
+        <button type="submit" class="form-panel__submit">Crear usuario</button>
+    </form>
+</div>
+
+<section class="table-section">
+    <h2>Cuentas existentes</h2>
+
+    {% if usuarios %}
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                        <tr>
+                            <td>{{ u.nombre }}</td>
+                            <td>{{ u.usuario }}</td>
+                            <td>{{ u.rol }}</td>
+                            <td>{{ 'Activo' if u.activo else 'Inactivo' }}</td>
+                            <td>
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.toggle_usuario', usuario_id=u.id) }}"
+                                    class="form-inline"
+                                >
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn-gold btn-gold--compact">
+                                        {{ 'Desactivar' if u.activo else 'Activar' }}
+                                    </button>
+                                </form>
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('admin.restablecer_password', usuario_id=u.id) }}"
+                                    class="form-inline"
+                                >
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input
+                                        type="password"
+                                        name="password"
+                                        minlength="8"
+                                        placeholder="Nueva contraseña"
+                                        required
+                                        autocomplete="new-password"
+                                    >
+                                    <button type="submit" class="btn-gold btn-gold--compact">
+                                        Cambiar contraseña
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-state">No hay usuarios registrados.</p>
+    {% endif %}
+</section>
+
+<div class="page-actions">
+    <a href="{{ url_for('admin.index') }}" class="action-link">Regresar a administración</a>
+</div>
+
+{% endblock %}

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 import re
 
@@ -10,11 +10,6 @@ from flask import (
     url_for,
     flash,
     jsonify
-)
-
-from flask_login import (
-    login_required,
-    current_user
 )
 
 from app.routes.auth import admin_required
@@ -47,7 +42,6 @@ bitacora_bp = Blueprint(
 # ============================================================
 
 @bitacora_bp.route("/")
-@login_required
 def index():
 
     registros_activos = (
@@ -64,8 +58,7 @@ def index():
 
     return render_template(
         "bitacora/index.html",
-        usuario=current_user,
-        registros_activos=registros_activos
+        registros_activos=registros_activos,
     )
 
 
@@ -90,19 +83,15 @@ def registrar():
         .all()
     )
 
+    fecha_hoy = date.today()
+
     if request.method == "POST":
 
         try:
 
-            fecha = datetime.strptime(
-                request.form["fecha"],
-                "%Y-%m-%d"
-            ).date()
-
-            hora_entrada = datetime.strptime(
-                request.form["hora_entrada"],
-                "%H:%M"
-            ).time()
+            fecha = fecha_hoy
+            ahora = datetime.now().replace(second=0, microsecond=0)
+            hora_entrada = ahora.time()
 
             nave_id = int(
                 request.form["nave_id"]
@@ -206,7 +195,8 @@ def registrar():
 
     return render_template(
         "bitacora/registrar.html",
-        naves=naves
+        naves=naves,
+        fecha_hoy=fecha_hoy,
     )
 
 # ============================================================
@@ -247,7 +237,6 @@ def obtener_areas(nave_id):
     "/salida/<int:registro_id>",
     methods=["POST"]
 )
-@login_required
 def salida(registro_id):
 
     registro = db.session.get(

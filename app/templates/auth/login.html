@@ -14,26 +14,30 @@ Iniciar sesión
 {% block content %}
 
 <div class="login-container">
-    <h1 class="login-heading">Bitácora</h1>
-    <p class="login-subheading">Control de acceso · Iniciar sesión</p>
+    <h1 class="login-heading">Administración</h1>
+    <p class="login-subheading">Solo usuarios administradores · consulta, reportes y catálogos</p>
 
-    <form method="POST" class="login-form">
+    <form method="POST" class="login-form" autocomplete="on">
         <input
             type="hidden"
             name="csrf_token"
             value="{{ csrf_token() }}"
         >
 
+        <label class="visually-hidden" for="email">Correo electrónico</label>
         <input
-            type="text"
-            id="usuario"
-            name="usuario"
+            type="email"
+            id="email"
+            name="email"
             class="login-input"
-            placeholder="Usuario"
+            placeholder="Correo electrónico"
             required
+            maxlength="254"
             autocomplete="username"
+            inputmode="email"
         >
 
+        <label class="visually-hidden" for="password">Contraseña</label>
         <input
             type="password"
             id="password"
@@ -41,6 +45,7 @@ Iniciar sesión
             class="login-input"
             placeholder="Contraseña"
             required
+            maxlength="128"
             autocomplete="current-password"
         >
 
@@ -49,12 +54,12 @@ Iniciar sesión
         </button>
     </form>
 
-    <a
-        href="{{ url_for('bitacora.registrar') }}"
-        class="login-button login-button--register"
-    >
-        Registrarse
-    </a>
+    <p class="login-subheading">
+        El personal de registro no necesita cuenta.
+        <a href="{{ url_for('bitacora.registrar') }}">Registrar entrada</a>
+        o
+        <a href="{{ url_for('bitacora.index') }}">personas dentro</a>.
+    </p>
 </div>
 
 {% endblock %}

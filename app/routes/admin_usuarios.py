@@ -1,11 +1,18 @@
-from flask import render_template, request, redirect, url_for, flash
+from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from app.routes.admin import admin_bp
-from app.routes.auth import admin_required
-
+from app.auth.decorators import admin_required
 from app.extensions import db
 from app.models.usuario import Usuario
+from app.repositories.usuario_repository import UsuarioRepository
+from app.routes.admin import admin_bp
+from app.security.validators import (
+    validar_login_admin,
+    validar_nombre_usuario,
+    validar_password_nueva,
+)
+
+_repo = UsuarioRepository()
 
 
 def _redirect_usuarios():
@@ -15,12 +22,7 @@ def _redirect_usuarios():
 @admin_bp.route("/usuarios")
 @admin_required
 def usuarios():
-    lista = (
-        Usuario.query.order_by(
-            Usuario.activo.desc(),
-            Usuario.usuario,
-        ).all()
-    )
+    lista = _repo.listar_ordenados()
     return render_template("admin/usuarios.html", usuarios=lista)
 
 
@@ -28,22 +30,16 @@ def usuarios():
 @admin_required
 def agregar_usuario():
     try:
-        nombre = request.form.get("nombre", "").strip()
-        usuario = request.form.get("usuario", "").strip()
-        password = request.form.get("password", "")
+        nombre = validar_nombre_usuario(request.form.get("nombre", ""))
+        usuario = validar_login_admin(request.form.get("usuario", ""))
+        password = validar_password_nueva(request.form.get("password", ""))
         rol = request.form.get("rol", "").strip().upper()
 
-        if not nombre or len(nombre) > 150:
-            raise ValueError("Nombre inválido.")
-        if not usuario or len(usuario) > 50:
-            raise ValueError("Usuario inválido.")
-        if len(password) < 8:
-            raise ValueError("La contraseña debe tener al menos 8 caracteres.")
         if rol != "ADMIN":
             raise ValueError("Rol inválido.")
 
-        if Usuario.query.filter_by(usuario=usuario).first():
-            raise ValueError("Ese nombre de usuario ya existe.")
+        if _repo.buscar_por_nombre_usuario(usuario):
+            raise ValueError("Ese correo o usuario ya existe.")
 
         nuevo = Usuario(
             nombre=nombre,
@@ -52,8 +48,8 @@ def agregar_usuario():
             activo=True,
         )
         nuevo.establecer_password(password)
-        db.session.add(nuevo)
-        db.session.commit()
+        _repo.agregar(nuevo)
+        _repo.guardar()
         flash("Usuario creado correctamente.", "success")
     except ValueError as error:
         db.session.rollback()
@@ -67,7 +63,7 @@ def agregar_usuario():
 @admin_bp.route("/usuarios/<int:usuario_id>/toggle", methods=["POST"])
 @admin_required
 def toggle_usuario(usuario_id):
-    usuario = db.session.get(Usuario, usuario_id)
+    usuario = _repo.obtener_por_id(usuario_id)
     if not usuario:
         flash("El usuario no existe.", "error")
         return _redirect_usuarios()
@@ -75,7 +71,7 @@ def toggle_usuario(usuario_id):
         flash("No puedes desactivar tu propia cuenta.", "error")
         return _redirect_usuarios()
     usuario.activo = not usuario.activo
-    db.session.commit()
+    _repo.guardar()
     flash("Estado de usuario actualizado.", "success")
     return _redirect_usuarios()
 
@@ -84,14 +80,12 @@ def toggle_usuario(usuario_id):
 @admin_required
 def restablecer_password(usuario_id):
     try:
-        password = request.form.get("password", "")
-        if len(password) < 8:
-            raise ValueError("La contraseña debe tener al menos 8 caracteres.")
-        usuario = db.session.get(Usuario, usuario_id)
+        password = validar_password_nueva(request.form.get("password", ""))
+        usuario = _repo.obtener_por_id(usuario_id)
         if not usuario:
             raise ValueError("El usuario no existe.")
         usuario.establecer_password(password)
-        db.session.commit()
+        _repo.guardar()
         flash("Contraseña actualizada.", "success")
     except ValueError as error:
         db.session.rollback()
