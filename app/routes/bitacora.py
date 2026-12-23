@@ -11,6 +11,7 @@ from flask import (
     flash,
     jsonify
 )
+from sqlalchemy.orm import joinedload
 
 from app.routes.auth import admin_required
 
@@ -46,6 +47,10 @@ def index():
 
     registros_activos = (
         RegistroBitacora.query
+        .options(
+            joinedload(RegistroBitacora.nave),
+            joinedload(RegistroBitacora.area),
+        )
         .filter(
             RegistroBitacora.hora_salida.is_(None)
         )

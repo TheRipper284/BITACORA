@@ -16,11 +16,21 @@ def create_app():
             "SECRET_KEY no está configurada. Defínela en el archivo .env"
         )
 
+    if not app.config.get("SQLALCHEMY_DATABASE_URI"):
+        raise RuntimeError(
+            "DATABASE_URL no está configurada. Defínela en el archivo .env"
+        )
+
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)
     limiter.init_app(app)
     csrf.init_app(app)
+
+    @app.teardown_request
+    def rollback_sesion_si_falla(exc):
+        if exc is not None:
+            db.session.rollback()
 
     from app.template_filters import hora_24
 
